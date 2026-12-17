@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevRecall • Debug workspace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#18233a;font:15px/1.55 system-ui,sans-serif}
+header{background:#101c32;color:white}.wrap,main{width:min(1180px,94%);margin:auto}
+.row,.wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wrap{padding:16px 0}.brand{font-size:21px;letter-spacing:-.6px}.brand span{font: bold 19px monospace;color:#65e6cd;margin-right:10px}
+#bank{color:#aff2dc;overflow-wrap:anywhere}small,.tag,time{font:12px/1.5 ui-monospace,monospace;letter-spacing:.3px}
+main{padding:32px 0 60px}h1{font-size:clamp(28px,4vw,39px);letter-spacing:-1.5px;line-height:1.2;margin:0 0 7px}
+p{margin:0;color:#53627a}h2{font-size:17px;letter-spacing:-.35px;margin:0}
+.stats{display:flex;gap:22px;color:#546079;font-size:13px}.stats b{display:block;font-size:22px;color:#132442}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:24px}
+section{background:white;border:1px solid #dce2eb;border-radius:15px;padding:22px;box-shadow:0 3px 9px #1b293705;min-width:0}
+label{display:block;font-size:13px;font-weight:650;margin:14px 0 6px}
+input,textarea,select{border:1px solid #ced6e1;border-radius:8px;padding:10px;width:100%;color:inherit;font:14px/1.55 ui-monospace,monospace;background:#fafbfd;resize:vertical}
+textarea{display:block}#error{background:#142139;color:#f7e4da;padding:14px}
+button,select{cursor:pointer}button{font:600 14px system-ui;border:1px solid #cad4e2;color:#24334b;background:white;border-radius:8px;padding:11px 14px}
+button:hover{filter:brightness(.95)}button:disabled{opacity:.56;cursor:wait}
+.primary{background:#116a5d;color:white;border-color:#116a5d}.actions{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+#examples{width:auto;font:13px system-ui;padding:7px}
+#feedback{background:#fff}#feedback p,details p{font-size:13px;margin-top:7px}
+#feedback button{margin-top:14px}#msg{color:#086a55;margin-top:9px}
+#panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr));gap:16px;margin:16px 0}
+#panels section{border-top:3px solid #8597b3}#panels .enhanced{border-color:#13a28a}
+time,.tag{color:#52637d}.tag{display:block;margin:8px 0 16px}
+.content{overflow-wrap:anywhere}.content div{margin:6px 0}.content h3{font-size:16px;margin:18px 0 6px}
+code{font:14px monospace;background:#e9f0f7;padding:2px 4px;border-radius:4px}
+pre{margin:0;background:#101c32;color:#e3edf6;overflow:auto;padding:15px;font:14px/1.6 monospace;border-radius:0 0 9px 9px}
+.bar{background:#23314b;border-radius:9px 9px 0 0;color:#b8cce5;padding:7px 12px}.bar button{font-size:12px;padding:4px 9px}
+.kw{color:#99e6db}.str{color:#ffd0a3}.comment{color:#a3b5cf}
+details{border-top:1px solid #dce2eb;margin-top:18px;padding-top:14px}summary{cursor:pointer;font-weight:650;color:#126759}
+article{border-left:3px solid #61bfae;padding:10px 14px;background:#f0f8f7;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.warn,#msg.warn{color:#a02f20}footer{font-size:13px;color:#58687c}
+:focus-visible{outline:3px solid #6baff9;outline-offset:2px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}section{padding:16px}main{padding-top:20px}.stats{gap:15px}.stats b{display:inline;margin-right:6px}.actions button{flex:1}}
+
+#analytics{margin:22px 0}.numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.numbers div{background:#edf4f6;padding:14px;border-radius:10px;color:#40516c;font-size:13px}
+.numbers b{display:block;color:#123740;font-size:26px}
+#analytics p{font-size:13px;margin:6px 0}
+.columns{display:grid;grid-template-columns:1fr 2fr;gap:24px}
+.columns>div{min-width:0}#search{width:min(100%,250px)}
+#analytics h3{font-size:15px;margin:9px 0}
+#history details{margin-top:10px;padding-top:10px;overflow-wrap:anywhere}
+#history summary{font-size:14px}#history article{margin-bottom:0}
+#history .bad{color:#9e3a2d}
+meter{display:block;width:100%;height:14px;margin-bottom:10px}
+@media(max-width:720px){.columns{grid-template-columns:1fr}}
+</style>
+<header><div class="wrap"><b class="brand"><span>&gt;_</span>DevRecall</b><small id="bank">Checking memory configuration…</small></div></header>
+<main>
+<div class="row"><div><h1>Debug workspace</h1><p>Find a fix and see what your team has tried before.</p></div>
+<div class="stats" aria-label="This page session"><span><b id="runs">0</b>Answers</span><span><b id="saved">0</b>Outcomes saved</span></div></div>
+<div class="grid">
+<section><form id="query">
+<div class="row"><h2>Investigate an error</h2><select id="examples" aria-label="Load example"><option value="">Load example</option><option value="docker">Docker import</option><option value="gpu">PyTorch device</option></select></div>
+<label for="env">Environment</label><input id="env" maxlength="150" required placeholder="Python 3.12, Docker, PyTorch…">
+<label for="error">Error or traceback</label><textarea id="error" rows="4" minlength="3" maxlength="3000" required placeholder="Paste a sanitized error or traceback"></textarea>
+<div class="actions"><button class="primary" value="on">Use memory →</button><button value="off">Gemini only</button><button value="both">Compare both</button></div>
+</form></section>
+<section><form id="feedback">
+<h2>Record an outcome</h2><p>Save a tested change against the error in the editor.</p>
+<label for="attempt">What did you try?</label><textarea id="attempt" rows="3" minlength="3" maxlength="1200" required placeholder="Describe the change and how you verified it."></textarea>
+<label for="result">Result</label><select id="result" required><option value="">Select outcome</option><option>Worked</option><option>Failed</option></select>
+<button>Save outcome</button><div id="msg" role="status"></div></form></section>
+</div>
+<div id="panels" aria-live="polite"></div>
+<section id="analytics">
+<div class="row"><h2>Team outcomes</h2><button type="button" id="reloadStats">Refresh stats</button></div>
+<p>Recorded on this computer through this dashboard. Each unique environment and error pair counts once. One worked attempt marks it resolved.</p>
+<div id="numbers" class="numbers"></div>
+<div class="columns">
+<div><h3>Attempts by error category</h3><div id="groups"></div></div>
+<div><div class="row"><h3>Latest 20 matching attempts</h3><input type="search" aria-label="Search history" id="search" maxlength="100" placeholder="Search fixes, errors, results…"></div>
+<div id="history"></div></div></div><p id="statsError" role="status"></p></section>
+<footer>Use sanitized examples only. Compare both sends two diagnoses. Header counters reset on refresh. Analytics stores submitted outcomes locally. Verify suggested fixes before running them.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function add(parent,tag,text='',cls=''){
+ const item=document.createElement(tag);
+ item.textContent=text; item.className=cls; parent.append(item); return item;
+}
+const api=async(path,data)=>{
+ const options=data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{};
+ const r=await fetch(path,{...options,signal:AbortSignal.timeout(path==='/mode'?6000:55000)});
+ const body=await r.json().catch(()=>null);
+ if(!r.ok||!body)throw Error(typeof body?.detail==='string'?body.detail:'Check the server and fields (HTTP '+r.status+').');
+ return body;
+};
+api('/mode').then(d=>$('bank').textContent=d.mode+' / '+d.bank).catch(()=>$('bank').textContent='Check FastAPI connection');
+function lock(value){
+ document.querySelectorAll('form button,input,textarea,select').forEach(e=>e.disabled=value);
+}
+function incident(){return {environment:$('env').value.trim(),error:$('error').value.trim()}}
+function resetResults(){
+ $('panels').replaceChildren(); $('msg').textContent='';
+}
+$('query').oninput=resetResults;
+$('examples').onchange=e=>{
+ const key=e.target.value;
+ if(!key)return;
+ const gpu=key==='gpu';
+ $('env').value=gpu?'PyTorch · CUDA':'Docker · Python 3.12';
+ $('error').value=gpu?'RuntimeError: Expected all tensors to be on the same device, but found cuda:0 and cpu!':"ModuleNotFoundError: No module named 'pandas'";
+ $('feedback').reset();resetResults();e.target.value='';
+};
+// Only create text nodes and known elements from generated content.
+function codeBlock(parent,language,code){
+ const bar=add(parent,'div','','bar row');
+ add(bar,'small',language||'code');
+ const btn=add(bar,'button','Copy');
+ btn.onclick=async()=>{
+  try{await navigator.clipboard.writeText(code);btn.textContent='Copied'}
+  catch{btn.textContent='Select text to copy'}
+  setTimeout(()=>btn.textContent='Copy',2000);
+ };
+ const pre=add(parent,'pre');
+ const tokens=code.split(/(#[^\n]*|"[^"\n]*"|'[^'\n]*'|\b(?:import|def|from|return|for|if|else|in|class|RUN|COPY|FROM|CMD|pip|docker|python)\b)/g);
+ tokens.forEach((s,i)=>add(pre,'span',s,i%2===0?'':s.startsWith('#')?'comment':/^["']/.test(s)?'str':'kw'));
+}
+function render(parent,answer){
+ answer.split('```').forEach((part,i)=>{
+  if(i%2){
+   const cut=part.indexOf('\n');
+   codeBlock(parent,cut<0?'':part.slice(0,cut),part.slice(cut+1).trimEnd());return;
+  }
+  for(const line of part.split('\n')){
+   if(!line.trim())continue;
+   const row=add(parent,/^#{1,6} |^\d+\. \*\*/.test(line)?'h3':'div');
+   for(const s of line.replace(/^#{1,6} /,'').replace(/^[-*] /,'• ').split(/(`[^`]+`|\*\*.+?\*\*)/g)){
+    if(s.startsWith('`'))add(row,'code',s.slice(1,-1));
+    else if(s.startsWith('**'))add(row,'strong',s.slice(2,-2));
+    else row.append(s);
+   }
+  }
+ });
+}
+const explain=e=>e.name==='TimeoutError'?'Request timed out. The server may still be processing it.':e.message;
+async function diagnose(data,memory){
+ const card=add($('panels'),'section','',memory?'enhanced':'');
+ const head=add(card,'div','','row');
+ add(head,'h2',memory?'With team memory':'Gemini only');
+ const clock=add(head,'time'), start=performance.now();
+ const tick=()=>clock.textContent=((performance.now()-start)/1000).toFixed(1)+' s';
+ const timer=setInterval(tick,100);
+ const status=add(card,'small',memory?'Looking up team history…':'Generating a diagnosis…','tag');
+ try{
+  const d=await api('/diagnose',{...data,memory});
+  if(!d.answer)throw Error('No answer received.');
+  status.textContent=d.source;
+  render(add(card,'div','','content'),d.answer);
+  $('runs').textContent=Number($('runs').textContent)+1;
+  if(memory){
+   const notes=[...new Set((d.evidence||[]).filter(Boolean))];
+   const group=add(card,'details');group.open=true;
+   add(group,'summary','Recalled notes · '+notes.length);
+   add(group,'p',notes.length?'Several notes can describe the same incident.':'No matching notes returned.');
+   notes.forEach(s=>add(group,'article',s));
+  }
+ }catch(e){status.className='warn';status.textContent=explain(e)}
+ finally{clearInterval(timer);tick()}
+}
+$('query').onsubmit=async e=>{
+ e.preventDefault();
+ const choice=e.submitter?.value||'on', data=incident();
+ resetResults();lock(true);
+ try{await Promise.all((choice==='both'?[false,true]:[choice==='on']).map(m=>diagnose(data,m)))}
+ finally{lock(false)}
+};
+$('feedback').onsubmit=async e=>{
+ e.preventDefault();
+ if(!$('query').reportValidity())return;
+ const msg=$('msg');msg.className='';msg.textContent='Saving…';lock(true);
+ try{
+  const d=await api('/record',{...incident(),attempt:$('attempt').value.trim(),result:$('result').value});
+  $('feedback').reset();msg.textContent=d.message||'Outcome saved.';
+  refreshStats(); $('saved').textContent=Number($('saved').textContent)+1;
+ }catch(err){msg.className='warn';msg.textContent=explain(err)+' Check the bank before retrying.'}
+ finally{lock(false)}
+};
+
+let version=0;
+async function refreshStats(){
+ const id=++version;
+ try{
+  const d=await api('/analytics?search='+encodeURIComponent($('search').value));
+  if(id!==version)return;
+  for(const key of ['numbers','groups','history','statsError'])$(key).replaceChildren();
+  const rate=d.incidents?(100*d.resolved/d.incidents).toFixed(1).replace(/\.0$/,'')+'%':'—';
+  for(const [label,n] of [['Incidents',d.incidents],['Attempts',d.attempts],['Worked',d.worked],['Failed',d.attempts-d.worked],['Resolved',rate]]){
+    const box=add($('numbers'),'div');add(box,'b',n);box.append(label);
+  }
+  if(!d.groups.length)add($('groups'),'p','Save an outcome to start tracking.');
+  for(const g of d.groups){
+   const line=add($('groups'),'div','','row');add(line,'span',g.category);add(line,'strong',g.n);
+   const bar=add($('groups'),'meter');bar.max=d.attempts;bar.value=g.n;bar.setAttribute('aria-label',g.category);
+  }
+  if(!d.history.length)add($('history'),'p','No matching outcomes.');
+  for(const h of d.history){
+   const entry=add($('history'),'details');
+   add(entry,'summary',h.result+' · '+h.category+' · '+h.environment,h.result==='Failed'?'bad':'');
+   add(entry,'small',h.created+' UTC');add(entry,'p',h.error);add(entry,'article',h.attempt);
+  }
+ }catch(e){if(id===version)$('statsError').textContent='Analytics unavailable. Check dashboard:app and try Refresh stats.'}
+}
+let debounce;
+$('search').oninput=()=>{clearTimeout(debounce);debounce=setTimeout(refreshStats,220)};
+$('reloadStats').onclick=refreshStats;
+refreshStats();
+</script>
+</html>
